@@ -1,0 +1,92 @@
+/* ──────────────────────────────────────────────────────────────────────────────────────────────
+   FORGEI · motion: the hero's birth sequence and SVG button animations.
+   Imported last in main.tsx.
+   ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* ── The wordmark set inside headings, in place of the typed name ── */
+img.fg-inline-mark { display: inline-block; height: 1.34em; width: auto; vertical-align: middle; margin: -.28em .06em -.12em; }
+.fg-eyebrow img.fg-inline-mark { height: 2.2em; margin: -.7em .2em -.55em 0; }
+
+/* ── Hero: the wordmark condenses out of the light ── */
+@keyframes fg-mark-birth {
+  0%   { opacity: 0; transform: translateY(-34vh) scale(.28); filter: blur(14px); }
+  45%  { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+.fg-mark-birth { animation: fg-mark-birth 1.8s cubic-bezier(.16, .84, .24, 1) .9s both; }
+
+@keyframes fg-freedom-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.fg-open-freedom {
+  font-size: clamp(1.7rem, 3.5vw, 2.75rem);
+  font-weight: 300;
+  letter-spacing: -.012em;
+  line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 2px 18px rgb(0 0 0 / .95), 0 0 6px rgb(0 0 0 / .7);
+  animation: fg-freedom-in 1.1s cubic-bezier(.16, 1, .3, 1) 1.75s both;
+}
+
+/* ── SVG edge animation (components/fx/ButtonFx.tsx) ── */
+:root:root button:has(> svg.fg-fx) { position: relative; }
+:root:root button > svg.fg-fx {
+  position: absolute !important; inset: 0; width: 100% !important; height: 100% !important;
+  margin: 0; overflow: visible; pointer-events: none; transform: none !important; filter: none;
+}
+.fg-fx rect {
+  x: .75px; y: .75px; width: calc(100% - 1.5px); height: calc(100% - 1.5px);
+  rx: var(--fx-r, 16px);
+  fill: none; stroke-linecap: round; opacity: 0;
+  transition: opacity .3s ease, stroke-dashoffset .75s cubic-bezier(.2, .8, .2, 1);
+}
+.fg-fx-line  { stroke: #ff5f00; stroke-width: 1.2px; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+.fg-fx-spark { stroke: #fff; stroke-width: 2.4px; stroke-dasharray: 14 86; }
+@keyframes fg-orbit { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+button:is(:hover, :focus-visible) > .fg-fx .fg-fx-line  { opacity: 1; stroke-dashoffset: 0; }
+button:is(:hover, :focus-visible) > .fg-fx .fg-fx-spark { opacity: 1; animation: fg-orbit 1.6s linear infinite; }
+.fg-fx-idle .fg-fx-spark { opacity: .85; animation: fg-orbit 3.8s linear infinite; }
+:root:root .lc-emitter { --fx-r: 999px; }
+/* a pill's corner radius is half its height (an SVG rect would turn a huge radius into an ellipse) */
+:root:root :is(.lc-emitter, .lc-r-pill) > .fg-fx rect { rx: 21px; }
+:root:root :is(.neu-cta, .neu-btn) > .fg-fx rect { rx: 29px; }
+.neu-cta > .fg-fx .fg-fx-line { stroke: rgb(255 226 200 / .8); }
+:root:root .lc-emitter.fg-btn-emit > .fg-fx rect { rx: 25px; }
+:root:root .lc-emitter > .fg-fx .fg-fx-line { stroke: rgb(255 238 214 / .85); }
+
+/* ── The hero button's own arrow: draws itself, then redraws on hover ── */
+:root:root .neu-cta-well svg.fx-arrow { width: 1.15rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--lc-ease-out); }
+.fx-arrow path { stroke-dasharray: 1 1; animation: fg-draw-1 .9s ease 2s both; }
+button:hover .fx-arrow { transform: translateX(3px); }
+button:hover .fx-arrow path { animation: fg-draw-1-again .65s ease both; }
+@keyframes fg-draw-1       { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fg-draw-1-again { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ── Icons inside buttons come alive on hover ── */
+@keyframes fg-beat   { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.28); } 34% { transform: scale(1); } 50% { transform: scale(1.18); } 68% { transform: scale(1); } }
+@keyframes fg-slide  { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes fg-bob    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes fg-launch { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2.5px, -2.5px); } }
+@keyframes fg-draw   { from { stroke-dasharray: 90 90; stroke-dashoffset: 90; } to { stroke-dasharray: 90 90; stroke-dashoffset: 0; } }
+button:hover svg.lucide-heart         { animation: fg-beat 1.1s ease-in-out infinite; }
+button:hover svg.lucide-arrow-right   { animation: fg-slide .85s ease-in-out infinite; }
+button:hover svg.lucide-download      { animation: fg-bob .8s ease-in-out infinite; }
+button:hover svg.lucide-external-link { animation: fg-launch .85s ease-in-out infinite; }
+button:hover svg.lucide:not(.lucide-heart) > * { animation: fg-draw .7s ease both; }
+
+/* ── Card icons draw themselves when they scroll into view, and again on hover ── */
+.fg-draw svg > * { stroke-dasharray: 90 90; stroke-dashoffset: 90; }
+.fg-drawn .fg-draw svg > * { animation: fg-draw 1.5s cubic-bezier(.4, 0, .2, 1) .25s both; }
+.fg-drawn:hover .fg-draw svg > * { animation: fg-draw-again 1s ease both; }
+@keyframes fg-draw-again { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
+
+/* ── Press burst (lib/button-sparks.ts) ── */
+.fg-spark { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; z-index: 80; pointer-events: none; overflow: visible; fill: none; stroke: #ff5f00; stroke-width: 3.5; stroke-linecap: round; }
+.fg-spark line   { stroke-dasharray: 1 1; animation: fg-ray .55s cubic-bezier(.2, .7, .3, 1) both; }
+.fg-spark circle { animation: fg-ring .6s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes fg-ray  { 0% { stroke-dashoffset: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes fg-ring { from { r: 4px; opacity: 1; stroke-width: 3; } to { r: 36px; opacity: 0; stroke-width: .4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-mark-birth, .fg-open-freedom { animation: none; }
+  .fg-fx rect, .fx-arrow path, button:hover svg.lucide, button:hover svg.lucide > * { animation: none !important; }
+  .fg-draw svg > * { stroke-dasharray: none; animation: none !important; }
+}

@@ -1,0 +1,327 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ──────────────────────────────────────────────────────────────────────────────────────────────
+   FORGEI · Lucent theme
+   lucent.css (the material) is imported before this file in main.tsx. Everything here is either
+   a token override or a small FORGEI component built on top of Lucent's plate / crystal / emitter.
+   ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    --background: 0 0% 4%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 7%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 6%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 27 96% 55%;
+    --primary-foreground: 0 0% 6%;
+
+    --secondary: 217 32% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 32% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 38 92% 50%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 32% 20%;
+    --input: 217 32% 20%;
+    --ring: 27 96% 55%;
+
+    --radius: 0.75rem;
+
+    /* ── Lucent token overrides ── */
+    --lc-hue: 50;                               /* orange. Change this one number to recolour the whole site. */
+    --lc-plate-c: 0;                            /* plates stay neutral black-grey; orange is only ever light */
+    --lc-ground: oklch(.145 0 0);               /* = neutral-950 (#0a0a0a): the landing page's own ground, untouched */
+    --lc-plate-h: 0;
+    --lc-groove: oklch(.105 0 0);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: "Mona Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--lc-ground);
+    color: var(--lc-ink);
+    @apply antialiased;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    font-optical-sizing: auto;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: oklch(.84 .16 var(--lc-hue) / .3);
+    color: var(--lc-ink);
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+/* ── Local light colours (any subtree can take its own hue; the light bus follows) ───────────── */
+.hue-rose   { --lc-hue: 46; }
+.hue-red    { --lc-hue: 32; }
+.hue-sky    { --lc-hue: 82; }
+.hue-violet { --lc-hue: 36; }
+.hue-green  { --lc-hue: 85; }
+
+/* The emitter label colour is declared on :root in lucent.css, which would freeze it at the global hue.
+   Re-declare it on the emitter so a local hue (the rose Donate button) tints its label too. */
+.lc-emitter { --lc-em-ink: oklch(.2 .045 var(--lc-hue)); }
+
+@layer components {
+  /* ── Radii (plates read --lc-r; nested radius = outer − padding) ── */
+  .lc-r-sm   { --lc-r: 14px; }
+  .lc-r-md   { --lc-r: 18px; }
+  .lc-r-xl   { --lc-r: 30px; }
+  .lc-r-pill { --lc-r: 999px; }
+
+  /* ── Type ──────────────────────────────────────────────────────────────────────────────────── */
+  .fg-display {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .fg-h1 {
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    font-weight: 780;
+    letter-spacing: -0.04em;
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  .fg-h2 {
+    font-size: clamp(1.85rem, 3.5vw, 3rem);
+    font-weight: 760;
+    letter-spacing: -0.034em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .fg-h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.2;
+  }
+  .fg-lead {
+    font-size: clamp(1.05rem, 1.5vw, 1.28rem);
+    line-height: 1.65;
+    font-weight: 420;
+    color: var(--lc-ink-2);
+    text-wrap: pretty;
+  }
+  .fg-body {
+    font-size: .95rem;
+    line-height: 1.7;
+    font-weight: 420;
+    color: var(--lc-ink-2);
+    text-wrap: pretty;
+  }
+  .fg-eyebrow {
+    font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .72rem;
+    line-height: 1;
+    font-weight: 550;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .fg-num {
+    font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Headline gradient made of the scene's own light, so it follows --lc-hue */
+  .fg-grad {
+    background: linear-gradient(100deg,
+      oklch(.97 .03 var(--lc-hue)) 0%,
+      oklch(.88 .12 var(--lc-hue)) 45%,
+      oklch(.82 .15 calc(var(--lc-hue) + 28)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .fg-grad-rose {
+    background: linear-gradient(100deg,
+      oklch(.9 .12 58) 0%,
+      oklch(.85 .15 40) 50%,
+      oklch(.88 .14 85) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* ── Badge: a short static label (crystal-weight: short text only) ── */
+  .fg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .7rem;
+    line-height: 1;
+    font-weight: 550;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue));
+    background: oklch(var(--lc-plate-l) var(--lc-plate-c) var(--lc-plate-h) / .78);
+    box-shadow:
+      inset 0 1px 0 var(--lc-inner-hi),
+      0 0 0 1px oklch(.84 .16 var(--lc-hue) / .26),
+      0 0 26px -8px oklch(.72 .16 var(--lc-hue) / .5);
+  }
+  .fg-dot {
+    width: .45rem;
+    height: .45rem;
+    flex: none;
+    border-radius: 999px;
+    background: oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue));
+    box-shadow: 0 0 10px oklch(.84 .16 var(--lc-hue) / .9);
+  }
+
+  /* ── Icon tile: a recessed well with an etched glyph ── */
+  .fg-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    color: var(--lc-ink);
+    background: var(--lc-groove);
+    box-shadow:
+      inset 0 1px 3px oklch(0 0 0 / .55),
+      0 0 0 1px oklch(var(--lc-rim) / .08),
+      0 0 22px -8px oklch(.75 .16 var(--lc-hue) / .55);
+  }
+  .fg-tile svg { filter: drop-shadow(0 0 .35em oklch(.88 .12 var(--lc-hue) / .7)); }
+  .fg-tile-lg { width: 3.6rem; height: 3.6rem; border-radius: 18px; }
+
+  /* ── Buttons that are plates (only ONE emitter per screen; every other action is a lit plate) ── */
+  .fg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    padding: .85rem 1.45rem;
+    font: inherit;
+    font-weight: 620;
+    letter-spacing: -.01em;
+    line-height: 1.1;
+    text-align: center;
+    border: 0;
+    white-space: nowrap;
+    --lc-r: 16px;
+  }
+  .fg-btn svg { width: 1.05em; height: 1.05em; flex: none; }
+  .fg-btn-lg { padding: 1.05rem 1.9rem; font-size: 1.05rem; }
+
+  .fg-btn-emit { /* modifier on .lc-emitter for the big primary action */
+    font-size: 1.02rem;
+    padding: .95em 1.7em;
+  }
+
+  /* List bullet */
+  .fg-bullet {
+    width: .5rem;
+    height: .5rem;
+    margin-top: .5rem;
+    flex: none;
+    border-radius: 999px;
+    background: oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue));
+    box-shadow: 0 0 10px oklch(.84 .16 var(--lc-hue) / .75);
+  }
+
+  /* ── Tabs inside a segmented control: current page ── */
+  .lc-seg button[aria-current="page"] { color: var(--lc-ink); }
+
+  /* ── Top panel ── */
+  .fg-topbar { --lc-r: 24px; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────────────────────
+   Landing-page background lines (same paths, same timing as the framer-motion version, but pure CSS,
+   so 72 paths no longer run a JavaScript animation each frame).
+   ────────────────────────────────────────────────────────────────────────────────────────────── */
+/* SVG fallback motion (same idea as the WebGL shader): a repeating dash pattern [.58 bright, .32 gap] that
+   slides along every line forever, plus a slow brightness breath. pathLength="1" makes the units fractions. */
+@keyframes fg-path   { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.9; } }
+@keyframes fg-breathe { from { opacity: .5; } to { opacity: .95; } }
+.fg-path {
+  stroke-dasharray: .58 .32;
+  animation:
+    fg-path var(--fg-d, 20s) linear infinite var(--fg-delay, 0s),
+    fg-breathe calc(var(--fg-d, 20s) * .8) ease-in-out infinite alternate var(--fg-delay, 0s);
+}
+.fg-paused .fg-path { animation-play-state: paused; }
+
+/* Hero entrance (pure CSS: nothing waits on JavaScript to start) */
+@keyframes fg-fade-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes fg-pop     { from { opacity: 0; transform: scale(.9); }        to { opacity: 1; transform: none; } }
+@keyframes fg-rise    { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
+@keyframes fg-letter  { from { opacity: 0; transform: translateY(100px); } to { opacity: 1; transform: none; } }
+.fg-in-up   { animation: fg-fade-up 1.5s ease-out both; }
+.fg-in-pop  { animation: fg-pop .8s ease-out both; }
+.fg-in-rise { animation: fg-rise .8s ease-out both; }
+.fg-letter  { animation: fg-letter .9s cubic-bezier(.2, .9, .25, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-path { animation: none; stroke-dasharray: 1 1; opacity: .5; }
+}
+
+/* Hide scrollbars across all browsers while retaining smooth scroll */
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
+/* A recessed well (not a plate): for content nested inside a plate. Plates never nest. */
+.fg-well {
+  background: var(--lc-groove);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 3px oklch(0 0 0 / .5),
+    0 0 0 1px oklch(var(--lc-rim) / .07);
+}
+.fg-well-lit {
+  box-shadow:
+    inset 0 1px 3px oklch(0 0 0 / .5),
+    0 0 0 1px oklch(.84 .16 var(--lc-hue) / .28),
+    0 0 30px -10px oklch(.72 .16 var(--lc-hue) / .45);
+}
+
+/* Hero logo: a slow float with a warm glow under it */
+@keyframes fg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.fg-logo-float {
+  animation: fg-float 6s ease-in-out infinite;
+  filter: drop-shadow(0 22px 28px rgb(255 110 20 / .38));
+}
+@media (prefers-reduced-motion: reduce) { .fg-logo-float { animation: none; } }

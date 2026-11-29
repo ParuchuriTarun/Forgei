@@ -1,0 +1,324 @@
+/*! Lucent 1.0 · a light-first interface material · portable CSS (no build step)
+ *
+ * Quick start
+ *   1. <link rel="stylesheet" href="lucent.css">  (+ optional <script src="lucent.js" defer>)
+ *   2. <body class="lc-ground">   <div class="lc-plate">…</div>   <button class="lc-emitter">Play</button>
+ *   3. Set the light colour anywhere:  style="--lc-hue: 245"   (OKLCH hue, 0–360)
+ *   4. Night is the default. <html data-lc-theme="day"> switches to Day; Lucent.theme('auto') follows the OS.
+ *
+ * The five laws
+ *   Light is rank · Plates carry the text · Light is shared · Touch leaves light · One lamp at a time
+ *
+ * Needs: oklch(), @property, calc() trig, color-scheme. Chrome 111+, Safari 16.4+, Firefox 128+.
+ * Springs use linear() easing (Chrome 113, Safari 17.2, Firefox 112); older engines get a plain ease-out instead.
+ * Everything degrades by tier (see "Tiers" at the bottom): 3 full · 2 calm · 1 no blur · 0 flat & high contrast.
+ */
+
+/* ── 0 · Registered properties (so light can transition) ───────────────────────────────────── */
+@property --lc-hue { syntax: "<number>";     inherits: true;  initial-value: 52; }     /* light colour (OKLCH hue)          */
+@property --lc-lit { syntax: "<number>";     inherits: true;  initial-value: .22; }    /* a plate's own light, 0–1          */
+@property --lc-bus { syntax: "<number>";     inherits: false; initial-value: 0; }      /* light received from other lamps   */
+@property --lc-pow { syntax: "<number>";     inherits: true;  initial-value: .55; }    /* emitter power, 0–1                */
+@property --lc-la  { syntax: "<angle>";      inherits: true;  initial-value: 45deg; }  /* direction light travels (screen)  */
+@property --lc-lx  { syntax: "<percentage>"; inherits: false; initial-value: 8%; }     /* where the light enters the plate  */
+@property --lc-ly  { syntax: "<percentage>"; inherits: false; initial-value: -16%; }
+@property --lc-ax  { syntax: "<percentage>"; inherits: true;  initial-value: 72%; }    /* ambient lamp position (page)      */
+@property --lc-ay  { syntax: "<percentage>"; inherits: true;  initial-value: -6%; }
+
+/* ── 1 · Tokens ─ Night is the default scope, Day is [data-lc-theme="day"] ─────────────────── */
+:root,
+[data-lc-theme="night"] {
+  color-scheme: dark;
+  --lc-ground: oklch(.14 .007 60);
+  --lc-plate-l: .215; --lc-plate-c: .011; --lc-plate-h: 60;
+  --lc-plate-a: .95;           /* Plate: near-solid, so what is behind it cannot move the text contrast */
+  --lc-diffuse-a: .78;         /* Plate + .lc-diffuse: lets a blurred backdrop show       */
+  --lc-crystal-a: .62;         /* Crystal: floating chrome (short labels only)           */
+  --lc-cond: brightness(.55);  /* crystal conditions what is behind it, so bright content cannot wash the label */
+  --lc-ink:   oklch(.975 .006 80);
+  --lc-ink-2: oklch(.82 .011 75);
+  --lc-ink-3: oklch(.75 .011 70);
+  --lc-field-l: .84; --lc-field-c: .16; --lc-field-k: 1;   /* the light: rims, seams, lamps  */
+  --lc-pool-l: .48; --lc-pool-c: .15;                      /* the light inside a plate: a luminance BUDGET, see Law 2 */
+  --lc-core-k: 0; --lc-rim-k: 1;                           /* white-hot core (opt in, text-free plates only) · rim */
+  --lc-pool-k: 1; --lc-edge-k: 1;                          /* lamp pool · edge light      */
+  --lc-rim: 1 0 0;  --lc-rim-hi: .4; --lc-rim-lo: .05;     /* hairline rim                */
+  --lc-cast-l: .72; --lc-cast-k: 1;                        /* cast light colour/strength  */
+  --lc-contact: oklch(0 0 0 / .55);
+  --lc-inner-hi: oklch(1 0 0 / .06);
+  --lc-em-hi: .88; --lc-em-lo: .76; --lc-em-ink: oklch(.2 .045 var(--lc-hue));
+  --lc-noise-c: 0 0 0 0 1  0 0 0 0 1  0 0 0 0 1;           /* grain colour (RGB rows)     */
+  --lc-grain: .08; --lc-grain-blend: overlay;
+  --lc-groove: oklch(.1 .008 60);                          /* recessed tracks / wells     */
+}
+[data-lc-theme="day"] {
+  color-scheme: light;
+  --lc-ground: oklch(.955 .006 80);
+  --lc-plate-l: .995; --lc-plate-c: .003; --lc-plate-h: 80;
+  --lc-plate-a: .94; --lc-diffuse-a: .74; --lc-crystal-a: .58;
+  --lc-cond: contrast(.45) brightness(1.5);
+  --lc-ink:   oklch(.22 .015 60);
+  --lc-ink-2: oklch(.37 .015 60);
+  --lc-ink-3: oklch(.45 .013 60);
+  --lc-field-l: .74; --lc-field-c: .15; --lc-field-k: .9; --lc-core-k: 0;
+  --lc-pool-l: .78; --lc-pool-c: .15;
+  --lc-rim: .3 .02 60;  --lc-rim-hi: .2; --lc-rim-lo: .07;
+  --lc-cast-l: .6; --lc-cast-k: .8;
+  --lc-contact: oklch(.3 .03 60 / .18);
+  --lc-inner-hi: oklch(1 0 0 / .9);
+  --lc-em-hi: .84; --lc-em-lo: .72;
+  --lc-noise-c: 0 0 0 0 0  0 0 0 0 0  0 0 0 0 0;
+  --lc-grain: .06; --lc-grain-blend: multiply;
+  --lc-groove: oklch(.9 .008 80);
+}
+:root {
+  --lc-r: 22px;                /* outer radius; nested radius = outer − padding            */
+  transition: --lc-hue 1000ms cubic-bezier(.3, .7, .2, 1);   /* the whole scene recolours as one */
+  --lc-blur: 30px; --lc-sat: 1.3;
+  --lc-bf: blur(var(--lc-blur)) saturate(var(--lc-sat));   /* backdrop filter (Tier 1 → none)    */
+  --lc-glow: 1;                /* 0 turns every glow off (Tier 0)                            */
+  --lc-t-in: 140ms;            /* light arrives fast …                                       */
+  --lc-t-out: 3200ms;          /* … and leaves slowly (afterglow)                            */
+  --lc-ease-out: cubic-bezier(.12, .7, .2, 1);
+  --lc-spring: cubic-bezier(.2, .9, .25, 1.03);       /* plain curve where linear() is missing (Safari < 17.2) */
+  --lc-spring-lamp: cubic-bezier(.2, .9, .25, 1);
+  --lc-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lc-noise-day: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-lc-theme="day"] { --lc-noise: var(--lc-noise-day); }
+@supports (transition-timing-function: linear(0, 1)) {         /* real springs: settle 220/24 and lamp 300/26, mass 1 */
+  :root {
+    --lc-spring: linear(0, .0158, .0571, .1159, .186, .2623, .3408, .4187, .4937, .5644, .6297, .6891, .7423, .7894, .8306, .8661, .8963, .9218, .943, .9603, .9744, .9855, .9942, 1.0007, 1.0056, 1.009, 1.0112, 1.0126, 1.0132, 1.0132, 1.0128, 1.0122, 1.0113, 1.0104, 1.0093, 1.0083, 1.0073, 1.0063, 1.0054, 1.0046, 1.0038, 1.0031, 1.0026, 1);   /* k 220 · c 24 · 0.54 s */
+    --lc-spring-lamp: linear(0, .0147, .0538, .1103, .1786, .2539, .3324, .4112, .488, .5611, .6293, .6919, .7483, .7985, .8425, .8806, .913, .9402, .9627, .9809, .9954, 1.0065, 1.0149, 1.0208, 1.0248, 1.0271, 1.0281, 1.0281, 1.0273, 1.0259, 1.0241, 1.022, 1.0199, 1.0176, 1.0154, 1.0133, 1.0113, 1.0095, 1.0078, 1.0063, 1.005, 1.0038, 1.0029, 1);   /* k 300 · c 26 · 0.45 s */
+  }
+}
+
+/* ── 2 · Ground & ambient (the "room" the lamps sit in) ────────────────────────────────────── */
+.lc-ground { background: var(--lc-ground); color: var(--lc-ink); }
+.lc-ambient {                       /* one fixed element; lucent.js moves --lc-ax/--lc-ay to the active lamp */
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(72vmax 58vmax at var(--lc-ax) var(--lc-ay), oklch(.56 .14 var(--lc-hue) / calc(.2 * var(--lc-glow))), transparent 64%),
+    radial-gradient(46vmax 38vmax at 4% 104%, oklch(.4 .09 calc(var(--lc-hue) + 38) / calc(.11 * var(--lc-glow))), transparent 62%);
+  transition: --lc-ax 1.4s var(--lc-ease-out), --lc-ay 1.4s var(--lc-ease-out);
+}
+[data-lc-theme="day"] .lc-ambient {
+  background:
+    radial-gradient(72vmax 58vmax at var(--lc-ax) var(--lc-ay), oklch(.9 .09 var(--lc-hue) / calc(.55 * var(--lc-glow))), transparent 64%),
+    radial-gradient(46vmax 38vmax at 4% 104%, oklch(.92 .06 calc(var(--lc-hue) + 38) / calc(.4 * var(--lc-glow))), transparent 62%);
+}
+
+/* ── 3 · Plate ─ the conductor: a milky solid that carries light in from its edge ─────────── */
+.lc-plate,
+.lc-crystal {
+  --lc-i: calc(max(var(--lc-lit), var(--lc-bus)) * var(--lc-glow));   /* effective light, 0–1  */
+  --lc-e: 1;                                                          /* elevation, 0–4        */
+  position: relative; isolation: isolate; overflow: clip;
+  border-radius: var(--lc-r);
+  color: var(--lc-ink);
+  background:
+    /* white-hot core of the lamp's pool, so the light reads as light rather than a tint */
+    radial-gradient(30% 26% at var(--lc-lx) var(--lc-ly),
+      oklch(.98 .05 var(--lc-hue) / calc(.22 * var(--lc-i) * var(--lc-field-k) * var(--lc-core-k))) 0%, transparent 100%),
+    /* the lamp's pool: follows --lc-lx/--lc-ly (pointer, emitter, or the key light) */
+    radial-gradient(80% 68% at var(--lc-lx) var(--lc-ly),
+      oklch(var(--lc-pool-l) var(--lc-pool-c) var(--lc-hue) / calc(.36 * var(--lc-i) * var(--lc-field-k) * var(--lc-pool-k))) 0%,
+      transparent 66%),
+    /* edge light: enters on the lit side and fades with depth (a light-guide plate) */
+    linear-gradient(calc(var(--lc-la) + 90deg),
+      oklch(var(--lc-pool-l) var(--lc-pool-c) var(--lc-hue) / calc((.05 + .2 * var(--lc-i)) * var(--lc-field-k) * var(--lc-edge-k))) 0%,
+      transparent 40%),
+    /* the body: absorbs light, so text contrast never depends on what is behind */
+    oklch(var(--lc-plate-l) var(--lc-plate-c) var(--lc-plate-h) / var(--lc-plate-a));
+  box-shadow:
+    /* cast light replaces the drop shadow: coloured, offset away from the lamp */
+    calc(cos(var(--lc-la)) * (3px + 7px * var(--lc-e)))
+    calc(sin(var(--lc-la)) * (3px + 7px * var(--lc-e)))
+    calc(12px + 20px * var(--lc-e)) calc(-5px - 2px * var(--lc-e))
+    oklch(var(--lc-cast-l) var(--lc-field-c) var(--lc-hue) / calc((.07 + .26 * var(--lc-i)) * var(--lc-cast-k) * min(1, var(--lc-e)))),
+    0 1px 2px var(--lc-contact),
+    inset 0 1px 0 var(--lc-inner-hi);
+  transition: --lc-lit var(--lc-t-out) var(--lc-ease-out);
+}
+.lc-plate::before,
+.lc-crystal::before {                /* rim: lit hairline on the entry edge, transmitted colour on the far edge */
+  content: ""; position: absolute; inset: 0; z-index: -1; padding: 1px; border-radius: inherit; pointer-events: none; opacity: var(--lc-rim-k);
+  background: linear-gradient(calc(var(--lc-la) + 90deg),
+    oklch(var(--lc-rim) / calc(var(--lc-rim-hi) + .24 * var(--lc-i))) 0%,
+    oklch(var(--lc-rim) / var(--lc-rim-lo)) 40%,
+    oklch(var(--lc-rim) / calc(var(--lc-rim-lo) * .6)) 64%,
+    oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue) / calc(.1 + .38 * var(--lc-i))) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lc-plate::after,
+.lc-crystal::after {                 /* grain: kills banding in dark gradients, adds a material feel */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--lc-noise) 0 0 / 180px 180px;
+  mix-blend-mode: var(--lc-grain-blend); opacity: var(--lc-grain);
+}
+
+.lc-diffuse { --lc-plate-a: var(--lc-diffuse-a); -webkit-backdrop-filter: var(--lc-bf); backdrop-filter: var(--lc-bf); }
+
+.lc-crystal {                        /* floating chrome: nav bars, docks, toasts. Never behind long text. */
+  --lc-plate-a: var(--lc-crystal-a); --lc-e: 2;
+  -webkit-backdrop-filter: blur(calc(var(--lc-blur) * 1.25)) saturate(calc(var(--lc-sat) * 1.15)) var(--lc-cond);
+          backdrop-filter: blur(calc(var(--lc-blur) * 1.25)) saturate(calc(var(--lc-sat) * 1.15)) var(--lc-cond);
+}
+
+/* elevation = how much light the plate throws on the layer below */
+.lc-e0 { --lc-e: 0; } .lc-e1 { --lc-e: 1; } .lc-e2 { --lc-e: 2; } .lc-e3 { --lc-e: 3; } .lc-e4 { --lc-e: 4; }
+
+/* actionable plates: light arrives fast on hover/focus and leaves slowly (afterglow) */
+.lc-act { cursor: pointer; }
+.lc-act:hover, .lc-act:focus-visible, .lc-act[aria-selected="true"], .lc-act[aria-pressed="true"] { --lc-lit: .52; transition-duration: var(--lc-t-in); }
+.lc-act:active { --lc-lit: 1; transition-duration: 60ms; }
+:where(.lc-act, .lc-emitter, .lc-toggle, .lc-seg button, .lc-chip, .lc-input input):focus-visible {
+  outline: 2px solid oklch(.9 .1 var(--lc-hue) / .9); outline-offset: 3px;
+}
+
+/* ── 4 · Emitter ─ the lamp: the one thing on screen that is a light source ────────────────── */
+.lc-emitter {
+  position: relative; isolation: isolate; overflow: clip;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  padding: .72em 1.35em; border: 0; border-radius: 999px;
+  font: inherit; font-weight: 600; letter-spacing: -.005em; line-height: 1.1;
+  color: var(--lc-em-ink); cursor: pointer;
+  background:
+    radial-gradient(110% 150% at 26% -14%, oklch(.99 .04 var(--lc-hue) / .8), transparent 56%),
+    linear-gradient(180deg, oklch(var(--lc-em-hi) var(--lc-field-c) var(--lc-hue)), oklch(var(--lc-em-lo) calc(var(--lc-field-c) + .02) var(--lc-hue)));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / .62), inset 0 -1px 0 oklch(.44 .1 var(--lc-hue) / .5),
+    0 8px 22px -6px oklch(var(--lc-cast-l) .17 var(--lc-hue) / calc((.3 + .45 * var(--lc-pow)) * var(--lc-glow))),
+    0 0 60px 4px oklch(var(--lc-cast-l) .17 var(--lc-hue) / calc((.06 + .3 * var(--lc-pow)) * var(--lc-glow)));
+  transition: --lc-pow var(--lc-t-in) ease, transform 340ms var(--lc-spring);
+}
+.lc-emitter:hover { --lc-pow: .82; }
+.lc-emitter:active { transform: scale(.96); }
+.lc-emitter.lc-round { padding: 0; width: 3.4em; height: 3.4em; }
+.lc-emitter svg { width: 1.2em; height: 1.2em; flex: none; }
+
+/* live: very slow breathing for things that are running (playing, recording, syncing) */
+.lc-live { animation: lc-breath 6.5s ease-in-out infinite; }
+@keyframes lc-breath { 0%, 100% { --lc-pow: .62; --lc-lit: .5; } 50% { --lc-pow: 1; --lc-lit: .74; } }
+
+/* ── 5 · Seam, etch, bloom, lamp ───────────────────────────────────────────────────────────── */
+.lc-seam { display: block; height: 1px; border: 0; margin: 0;
+  background: linear-gradient(90deg, transparent, oklch(var(--lc-rim) / .2) 18%,
+    oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue) / calc(.16 + .5 * var(--lc-lit, .3))) 50%,
+    oklch(var(--lc-rim) / .2) 82%, transparent); }
+.lc-seam-v { width: 1px; height: auto; align-self: stretch;
+  background: linear-gradient(180deg, transparent, oklch(var(--lc-rim) / .2) 18%,
+    oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue) / calc(.16 + .5 * var(--lc-lit, .3))) 50%,
+    oklch(var(--lc-rim) / .2) 82%, transparent); }
+
+.lc-etch { text-shadow: 0 0 .85em oklch(.88 .12 var(--lc-hue) / calc(.55 * var(--lc-i, .3))); }
+.lc-etch svg, svg.lc-etch { filter: drop-shadow(0 0 .35em oklch(.88 .12 var(--lc-hue) / calc(.7 * var(--lc-i, .3)))); }
+
+.lc-bloom {                          /* created by lucent.js on press; fast flash, long tail */
+  position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, oklch(.97 .05 var(--lc-hue) / .9) 0%, oklch(.82 .16 var(--lc-hue) / .46) 36%, transparent 70%);
+}
+[data-lc-theme="day"] .lc-bloom { mix-blend-mode: normal;
+  background: radial-gradient(circle, oklch(.86 .13 var(--lc-hue) / .75) 0%, oklch(.9 .09 var(--lc-hue) / .4) 38%, transparent 70%); }
+
+.lc-lamp { position: relative; isolation: isolate; }
+.lc-lamp-glow {                      /* the lamp that glides between items (selection, tabs, lyrics) */
+  position: absolute; z-index: -1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; border-radius: var(--lc-lamp-r, 999px);
+  background:
+    radial-gradient(120% 140% at 50% -20%, oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue) / .42), transparent 62%),
+    oklch(var(--lc-field-l) var(--lc-field-c) var(--lc-hue) / .14);
+  box-shadow: inset 0 1px 0 oklch(var(--lc-rim) / .35), 0 0 0 1px oklch(var(--lc-rim) / .1),
+              0 6px 24px -6px oklch(var(--lc-cast-l) .16 var(--lc-hue) / .5);
+  opacity: 0; transition: opacity .3s;
+}
+.lc-lamp.is-ready > .lc-lamp-glow { opacity: calc(var(--lc-glow)); }
+
+/* ── 6 · Controls (optional) ───────────────────────────────────────────────────────────────── */
+.lc-toggle { position: relative; isolation: isolate; overflow: clip; flex: none; width: 3.25em; height: 1.9em; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--lc-groove); box-shadow: inset 0 1px 3px oklch(0 0 0 / .55), 0 0 0 1px oklch(var(--lc-rim) / .08);
+  transition: background .45s, box-shadow .7s var(--lc-ease-out); }
+.lc-toggle i { position: absolute; top: .22em; left: .22em; width: 1.46em; height: 1.46em; border-radius: 50%;
+  background: linear-gradient(180deg, oklch(.96 .005 80), oklch(.8 .01 80));
+  box-shadow: 0 2px 5px oklch(0 0 0 / .5); transition: transform 460ms var(--lc-spring), background .4s; }
+.lc-toggle[aria-checked="true"] { background: linear-gradient(90deg, oklch(.6 .15 var(--lc-hue)), oklch(.78 .16 var(--lc-hue)));
+  box-shadow: inset 0 1px 2px oklch(.3 .08 var(--lc-hue) / .6), 0 0 calc(24px * var(--lc-glow)) oklch(.75 .16 var(--lc-hue) / .5); }
+.lc-toggle[aria-checked="true"] i { transform: translateX(1.35em); background: linear-gradient(180deg, #fff, oklch(.95 .03 var(--lc-hue))); }
+
+.lc-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 1.5rem; background: none; cursor: pointer; --v: 50%; margin: 0; }
+.lc-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, oklch(.62 .15 var(--lc-hue)), oklch(.86 .14 var(--lc-hue)) var(--v), var(--lc-groove) var(--v)); box-shadow: inset 0 1px 2px oklch(0 0 0 / .5); }
+.lc-slider::-moz-range-track { height: 6px; border-radius: 6px; background: var(--lc-groove); box-shadow: inset 0 1px 2px oklch(0 0 0 / .5); }
+.lc-slider::-moz-range-progress { height: 6px; border-radius: 6px; background: linear-gradient(90deg, oklch(.62 .15 var(--lc-hue)), oklch(.86 .14 var(--lc-hue))); }
+.lc-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff, oklch(.93 .05 var(--lc-hue)) 60%);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / .2), 0 2px 6px oklch(0 0 0 / .5), 0 0 calc(18px * var(--lc-glow)) oklch(.82 .15 var(--lc-hue) / .75); }
+.lc-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff, oklch(.93 .05 var(--lc-hue)) 60%);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / .2), 0 2px 6px oklch(0 0 0 / .5), 0 0 calc(18px * var(--lc-glow)) oklch(.82 .15 var(--lc-hue) / .75); }
+
+.lc-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; --lc-lamp-r: 999px;
+  background: var(--lc-groove); box-shadow: inset 0 1px 3px oklch(0 0 0 / .45), 0 0 0 1px oklch(var(--lc-rim) / .07); }
+.lc-seg button { position: relative; font: inherit; font-weight: 500; font-size: .875em; padding: .5em 1.05em; border: 0; border-radius: 999px;
+  background: none; color: var(--lc-ink-2); cursor: pointer; transition: color .3s; }
+.lc-seg button:hover { color: var(--lc-ink); }
+.lc-seg button[aria-pressed="true"], .lc-seg button[aria-selected="true"] { color: var(--lc-ink); }
+
+.lc-lamp [data-lc-item] { --lc-i: calc(var(--lc-lit) * var(--lc-glow)); transition: --lc-lit .9s var(--lc-ease-out), color .3s;
+  text-shadow: 0 0 .85em oklch(.88 .12 var(--lc-hue) / calc(.55 * var(--lc-i))); }   /* each item glows by its own light (spill) */
+
+.lc-chip { position: relative; isolation: isolate; overflow: clip; font: inherit; font-size: .84em; font-weight: 500; padding: .42em .95em; border-radius: 999px; cursor: pointer; color: var(--lc-ink-2);
+  background: oklch(var(--lc-plate-l) var(--lc-plate-c) var(--lc-plate-h) / .8); border: 1px solid oklch(var(--lc-rim) / .1);
+  --lc-lit: .12; transition: --lc-lit var(--lc-t-out) var(--lc-ease-out), color .3s, border-color .6s; }
+.lc-chip:hover { color: var(--lc-ink); border-color: oklch(var(--lc-rim) / .22); }
+.lc-chip[aria-pressed="true"] { color: var(--lc-ink); --lc-lit: .8; transition-duration: var(--lc-t-in), .3s, .3s;
+  border-color: oklch(.82 .14 var(--lc-hue) / .55);
+  background: radial-gradient(120% 160% at 50% -40%, oklch(.84 .16 var(--lc-hue) / .42), transparent 70%), oklch(var(--lc-plate-l) var(--lc-plate-c) var(--lc-plate-h) / .85);
+  box-shadow: 0 0 calc(22px * var(--lc-glow)) -4px oklch(.78 .16 var(--lc-hue) / .55); }
+
+.lc-input { display: flex; align-items: center; gap: .6em; padding: 0 1em; border-radius: calc(var(--lc-r) * .7); position: relative;
+  background: var(--lc-groove); box-shadow: inset 0 1px 3px oklch(0 0 0 / .5), 0 0 0 1px oklch(var(--lc-rim) / .08); color: var(--lc-ink);
+  transition: box-shadow .5s var(--lc-ease-out); }
+.lc-input:focus-within { box-shadow: inset 0 1px 3px oklch(0 0 0 / .5), 0 0 0 1px oklch(.84 .14 var(--lc-hue) / .7), 0 0 calc(30px * var(--lc-glow)) -6px oklch(.8 .16 var(--lc-hue) / .6); }
+.lc-input input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; padding: .85em 0; }
+.lc-input input::placeholder { color: var(--lc-ink-3); }
+
+.lc-toast { display: flex; align-items: center; gap: .8em; padding: .8em 1.1em; border-radius: 16px; font-size: .9em; --lc-r: 16px; }
+.lc-fuse { position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; overflow: clip; z-index: 1;
+  background: oklch(var(--lc-rim) / .08); }
+.lc-fuse::after { content: ""; position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, oklch(.8 .15 var(--lc-hue)), oklch(.97 .05 var(--lc-hue)));
+  animation: lc-fuse var(--lc-fuse, 4s) linear forwards; box-shadow: 0 0 10px oklch(.85 .14 var(--lc-hue)); }
+@keyframes lc-fuse { to { transform: scaleX(0); } }
+
+/* ── 7 · Tiers ─ one ladder for accessibility *and* performance ───────────────────────────── */
+/*   Tier 3 full (default) · 2 calm: no breathing, no bloom · 1 no backdrop blur, more opaque · 0 flat, high contrast  */
+:root[data-lc-tier="2"] .lc-live { animation: none; }
+:root[data-lc-tier="2"] .lc-bloom { display: none; }
+:root[data-lc-tier="1"], :root[data-lc-tier="0"] { --lc-bf: none; --lc-diffuse-a: .96; --lc-crystal-a: .93; --lc-grain: 0; }
+:root[data-lc-tier="1"] .lc-live, :root[data-lc-tier="0"] .lc-live { animation: none; }
+:root[data-lc-tier="1"] .lc-bloom, :root[data-lc-tier="0"] .lc-bloom { display: none; }
+:root[data-lc-tier="1"] .lc-crystal, :root[data-lc-tier="1"] .lc-diffuse,
+:root[data-lc-tier="0"] .lc-crystal, :root[data-lc-tier="0"] .lc-diffuse { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-lc-tier="0"] { --lc-glow: 0; --lc-plate-a: 1; --lc-diffuse-a: 1; --lc-crystal-a: 1; --lc-t-out: 0ms; --lc-t-in: 0ms; --lc-rim-hi: .55; --lc-rim-lo: .4; }
+:root[data-lc-tier="0"] .lc-plate, :root[data-lc-tier="0"] .lc-crystal { box-shadow: 0 0 0 1px oklch(var(--lc-rim) / .5); }
+:root[data-lc-tier="0"] .lc-emitter { box-shadow: 0 0 0 2px oklch(var(--lc-rim) / .9); }
+:root[data-lc-tier="0"] .lc-ambient { display: none; }
+
+@media (prefers-reduced-transparency: reduce) { :root { --lc-bf: none; --lc-diffuse-a: .96; --lc-crystal-a: .93; --lc-grain: 0; }
+  .lc-crystal, .lc-diffuse { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-live, .lc-fuse::after { animation: none; }
+  .lc-bloom { display: none; }
+  :root, .lc-plate, .lc-crystal, .lc-chip, .lc-emitter, .lc-ambient, .lc-toggle i { transition-duration: 1ms; }
+}
+@media (prefers-contrast: more) {
+  :root { --lc-glow: .35; --lc-plate-a: 1; --lc-diffuse-a: 1; --lc-crystal-a: 1; --lc-bf: none; --lc-grain: 0; --lc-rim-hi: .55; --lc-rim-lo: .35; }
+  .lc-crystal, .lc-diffuse { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .lc-plate, .lc-crystal, .lc-input, .lc-chip, .lc-seg { border: 1px solid CanvasText; background: Canvas; box-shadow: none; forced-color-adjust: none; color: CanvasText; }
+  .lc-plate::before, .lc-plate::after, .lc-crystal::before, .lc-crystal::after { display: none; }
+  .lc-emitter { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; box-shadow: none; }
+  .lc-toggle[aria-checked="true"] { background: Highlight; }
+}
