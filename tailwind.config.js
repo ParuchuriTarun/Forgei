@@ -68,10 +68,6 @@ export default {
           card: "rgba(12, 17, 29, 0.75)",
         }
       },
-      backgroundImage: {
-        // used by the lamp hero (src/components/ui/hero.tsx)
-        "gradient-conic": "conic-gradient(var(--conic-position, from 0deg), var(--tw-gradient-stops))",
-      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
