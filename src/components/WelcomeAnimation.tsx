@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { SilkBackground } from "@/components/ui/silk-background"
+import { ForgeRings } from "@/components/ui/forge-rings"
 import { STROKE_WIDTH, WELCOME_STROKES, WELCOME_VIEWBOX } from "@/components/welcome-strokes"
 
 interface WelcomeAnimationProps {
@@ -74,11 +74,9 @@ function HandwrittenWelcome() {
       viewBox={WELCOME_VIEWBOX}
       role="img"
       aria-label="welcome"
+      data-welcome-word
       style={{ width: "clamp(15rem, 34vw, 36rem)", height: "auto", overflow: "visible" }}
     >
-      <defs>
-        {/* soft white halo behind the ink, as in the original animation */}
-      </defs>
       <g
         fill="none"
         stroke="#ffffff"
@@ -123,15 +121,13 @@ export function WelcomeAnimation({ onExitStart, onComplete }: WelcomeAnimationPr
         transition: `opacity ${EXIT_MS}ms cubic-bezier(.45,.03,.52,.96), transform ${EXIT_MS}ms cubic-bezier(.45,.03,.52,.96), filter ${EXIT_MS}ms cubic-bezier(.45,.03,.52,.96)`,
       }}
     >
-      {/* 1. Fullscreen WebGL background: flowing silk (from 21st.dev, in the FORGEI colours) */}
+      {/* 1. Fullscreen WebGL background: sculpted rings around the handwriting (it shades its own edges) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <SilkBackground paused={exiting} />
+        <ForgeRings paused={exiting} />
       </div>
 
-      {/* 2. Ambient dark vignette: unchanged */}
-      <div className="absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_55%,rgba(0,0,0,0.55)_100%)]" />
 
-      {/* 3. The handwriting animation */}
+      {/* 2. The handwriting animation */}
       <div className="relative z-20 flex items-center justify-center text-center px-4 w-full select-none pointer-events-none">
         <HandwrittenWelcome />
       </div>
