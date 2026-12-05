@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Heart, Menu, X } from "lucide-react"
-import { BrandLogo, BrandWordmark } from "@/components/Brand"
+import { BrandWordmark } from "@/components/Brand"
 import { ButtonFx } from "@/components/fx/ButtonFx"
 import { useLamp } from "@/lib/lucent"
 
@@ -24,17 +24,16 @@ export function TopPanel({ currentScreen, onNavigate }: TopPanelProps) {
   const navRef = useLamp<HTMLElement>(activeTab)
 
   return (
-    <div className="sticky top-3 z-40 w-full px-4 md:px-8 max-w-7xl mx-auto">
+    <div className="top-wrap z-40 w-full max-w-7xl mx-auto">
       {/* The top bar: one raised pill */}
       <header className="lc-crystal fg-topbar w-full h-[4.25rem] pl-5 pr-3 md:pl-6 flex items-center justify-between gap-4">
         {/* Brand */}
         <button
           onClick={() => onNavigate("home")}
-          className="group flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-0 p-1 -m-1 rounded-xl"
+          className="top-brand group flex items-center text-left cursor-pointer bg-transparent border-0 p-1 -m-1 rounded-xl"
           aria-label="FORGEI home"
         >
-          <BrandLogo className="h-11 transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-3" />
-          <BrandWordmark sizes="84px" className="h-9 -ml-0.5 transition-transform duration-500 group-hover:translate-x-0.5" />
+          <BrandWordmark sizes="112px" className="h-12 transition-transform duration-500 group-hover:scale-105" />
         </button>
 
         {/* Screen navigation: a pressed track; an orange pill glides to the current tab */}
@@ -53,7 +52,7 @@ export function TopPanel({ currentScreen, onNavigate }: TopPanelProps) {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="top-actions flex items-center gap-2">
           {/* Donate goes to the donate page. There is no donate popup. */}
           <button
             onClick={() => onNavigate("donate")}

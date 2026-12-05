@@ -12,14 +12,17 @@ import './index.css'
 import './neumorphism.css'
 import './fx.css'
 import './pages.css'
+import './mobile.css'
 
 // Lucent runtime: light bus, bloom, afterglow, lamp, tier watcher (attaches window.Lucent)
 import './lucent/lucent.js'
 import { tuneLucent } from './lib/lucent-tuning'
 import { initButtonSparks } from './lib/button-sparks'
+import { initReveal } from './lib/reveal'
 
 tuneLucent()
 initButtonSparks()
+initReveal()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -57,7 +57,7 @@ export default function App() {
 
   return (
     <LazyMotion features={loadMotionFeatures}>
-      <div className="relative min-h-screen font-sans text-ink">
+      <div className="app-root relative min-h-screen font-sans text-ink">
         {phase !== "done" && <WelcomeAnimation onExitStart={onExitStart} onComplete={onComplete} />}
 
         {siteVisible && (

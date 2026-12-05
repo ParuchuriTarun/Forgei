@@ -37,17 +37,18 @@ const QUAD_VERTEX = `
 const SKY_FRAGMENT = `
   ${COMMON}
   uniform float uScale;   // canvas px per CSS px
+  uniform float uK;       // size of the star: 1 on large screens, smaller on phones
 
   const vec3 ORANGE = vec3(1.0, 0.373, 0.0);
   const vec3 AMBER = vec3(1.0, 0.69, 0.0);
 
   // hard edge with one canvas pixel of smoothing
-  float fill(float d) { return clamp(0.5 - d * uScale, 0.0, 1.0); }
+  float fill(float d) { return clamp(0.5 - d * uScale * uK, 0.0, 1.0); }
   float easeOut(float t) { return 1.0 - pow(1.0 - clamp(t, 0.0, 1.0), 3.0); }
 
   void main() {
     vec2 px = vec2(gl_FragCoord.x, uRes.y * uScale - gl_FragCoord.y) / uScale;
-    vec2 d = px - uLight;
+    vec2 d = (px - uLight) / uK;
     float r = length(d);
     float H = uRes.y;
     vec3 ground = vec3(0.0784);                // = --neu-bg #141414
@@ -69,7 +70,7 @@ const SKY_FRAGMENT = `
     col = mix(col, mod(k, 2.0) < 0.5 ? ORANGE : AMBER, ray);
 
     // a fine straight streak either side
-    float streakLen = uRes.x * 0.2 * ignite;
+    float streakLen = uRes.x * 0.2 * ignite / uK;
     float taper = max(0.0, 1.0 - abs(d.x) / max(streakLen, 1.0));
     col = mix(col, vec3(1.0), fill(abs(d.y) - 1.3 * taper) * step(30.0, abs(d.x)) * step(0.001, taper) * taper);
 
@@ -83,7 +84,7 @@ const SKY_FRAGMENT = `
 
     // the wave that carries creation outward
     float grow = easeOut((uTime - 0.45) / 2.4);
-    float front = grow * length(uRes);
+    float front = grow * length(uRes) / uK;
     float wave = fill(abs(r - front) - 3.0 * (1.0 - grow)) * step(0.45, uTime) * (1.0 - grow);
     wave += fill(abs(r - front * 0.82) - 1.6 * (1.0 - grow)) * step(0.45, uTime) * (1.0 - grow);
     col = mix(col, ORANGE, clamp(wave, 0.0, 1.0));
@@ -292,6 +293,7 @@ export function CosmosFromLight() {
       time: gl.getUniformLocation(program, "uTime"),
       light: gl.getUniformLocation(program, "uLight"),
       centre: gl.getUniformLocation(program, "uCentre"),
+      k: gl.getUniformLocation(program, "uK"),
       scale: gl.getUniformLocation(program, scaleName),
     })
     const nu = uniforms(ng, nebula, "uScale")
@@ -319,16 +321,21 @@ export function CosmosFromLight() {
       const anchor = host.parentElement?.querySelector<HTMLElement>("[data-light-anchor]")
       const anchorTop = anchor ? anchor.getBoundingClientRect().top - host.getBoundingClientRect().top : h * 0.3
       const anchorHeight = anchor ? anchor.offsetHeight : h * 0.3
-      const lightY = Math.max(118, anchorTop - Math.min(96, Math.max(58, h * 0.09)))
+      const sideways = w > h && h <= 560
+      const starK = sideways ? 0.72 : w <= 600 ? 0.6 : 1
+      const markWidth = anchor?.querySelector("img")?.offsetWidth ?? w * 0.6
+      const lightX = sideways ? Math.max(46, (w - markWidth) / 4) : w / 2
+      const lightY = sideways ? anchorTop + anchorHeight * 0.34 : Math.max(Math.round(118 * starK), anchorTop - Math.round(Math.min(96, Math.max(58, h * 0.09)) * starK))
       const centreY = anchorTop + anchorHeight * 0.6
       const set = (gl: GL, canvas: HTMLCanvasElement, u: typeof nu, scale: number) => {
         canvas.width = Math.round(w * scale)
         canvas.height = Math.round(h * scale)
         gl.viewport(0, 0, canvas.width, canvas.height)
         gl.uniform2f(u.res, w, h)
-        gl.uniform2f(u.light, w / 2, lightY)
+        gl.uniform2f(u.light, lightX, lightY)
         gl.uniform2f(u.centre, w / 2, centreY)
         gl.uniform1f(u.scale, canvas.width / w)
+        gl.uniform1f(u.k, starK)
       }
       set(ng, nebulaCanvas, nu, Math.min(dpr, light ? 1.25 : 1.5))
       set(sg, starCanvas, su, Math.min(dpr, light ? 1.25 : 1.75))

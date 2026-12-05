@@ -24,7 +24,7 @@ const MAX = 100000
 function RollingNumber({ value }: { value: number }) {
   const digits = String(value).split("")
   return (
-    <span className="dn-roll" aria-hidden="true">
+    <span className="dn-roll" aria-hidden="true" style={{ ["--digits" as string]: digits.length }}>
       <span className="dn-currency">$</span>
       {digits.map((d, i) => (
         // keyed from the right, so the ones column stays the ones column when a digit is added
@@ -97,12 +97,12 @@ export function DonateScreen() {
 
   return (
     <div className="dn-page">
-      <div className="dn-visual">
+      <div className="dn-visual" data-reveal="rise">
         <h1>Back the forge.</h1>
         <Crucible level={level} />
       </div>
 
-      <div className="dn-panel neu-card">
+      <div className="dn-panel neu-card" data-reveal="rise">
         <div className="dn-amount">
           <RollingNumber value={amount} />
           <span className="sr-only" role="status">{amount} US dollars</span>

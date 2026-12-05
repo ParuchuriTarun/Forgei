@@ -1,7 +1,7 @@
 import { useState } from "react"
-import { m } from "framer-motion"
 import { Code2, Zap, ShieldCheck, Users, ArrowRight } from "lucide-react"
 import { BrandWordmark, InlineWordmark } from "@/components/Brand"
+import { Reveal } from "@/components/ui/reveal"
 import { ButtonFx } from "@/components/fx/ButtonFx"
 import { CtaArrow } from "@/components/fx/CtaArrow"
 
@@ -57,12 +57,18 @@ export function ForgeiScreen({ onNavigateToProducts, onOpenDonate }: ForgeiScree
       <section className="st-chapter">
         <h2>Born virtual.</h2>
         <div>
-          <m.p initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
-            <InlineWordmark /> was founded in the virtual world on a simple truth: the digital realm belongs to those who build it, explore it and live in it. Yet closed-source giants have put up toll gates, locked people into their own silos and turned tools into subscription treadmills.
-          </m.p>
-          <m.p initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.15 }}>
-            FORGEI is the counter-force: the drive of a serious engineering company with the open heart of a community. We answer to no investors, sell no user data and keep no secrets in the code.
-          </m.p>
+          <Reveal as="p" variant="rise" enter={{ from: { opacity: 0, y: 40 }, to: { opacity: 1, y: 0 }, amount: 0.2 }}>
+            <span className="lg-only">
+              <InlineWordmark /> was founded in the virtual world on a simple truth: the digital realm belongs to those who build it, explore it and live in it. Yet closed-source giants have put up toll gates, locked people into their own silos and turned tools into subscription treadmills.
+            </span>
+            <span className="sm-only">Founded in the virtual world on one idea: software belongs to the people who use it.</span>
+          </Reveal>
+          <Reveal as="p" variant="rise" index={1} enter={{ from: { opacity: 0, y: 40 }, to: { opacity: 1, y: 0 }, amount: 0.2, delay: 0.15 }}>
+            <span className="lg-only">
+              FORGEI is the counter-force: the drive of a serious engineering company with the open heart of a community. We answer to no investors, sell no user data and keep no secrets in the code.
+            </span>
+            <span className="sm-only">No investors. No user data sold. No secrets in the code.</span>
+          </Reveal>
         </div>
       </section>
 
@@ -75,6 +81,8 @@ export function ForgeiScreen({ onNavigateToProducts, onOpenDonate }: ForgeiScree
               <button
                 key={p.title}
                 type="button"
+                data-reveal="wipe"
+                style={{ ["--i" as string]: i }}
                 className={"st-panel" + (active === i ? " is-active" : "")}
                 aria-expanded={active === i}
                 onClick={() => setActive(i)}
@@ -102,7 +110,10 @@ export function ForgeiScreen({ onNavigateToProducts, onOpenDonate }: ForgeiScree
         </svg>
         <div className="st-orbit-text">
           <h2>A home for builders</h2>
-          <p>Here you are not just someone using software. You are heard, respected and welcome, and what you say helps these tools feel like home.</p>
+          <p>
+            <span className="lg-only">Here you are not just someone using software. You are heard, respected and welcome, and what you say helps these tools feel like home.</span>
+            <span className="sm-only">You are heard here. What you say shapes the tools.</span>
+          </p>
           <div>
             <button type="button" onClick={onOpenDonate} className="neu-cta">
               <ButtonFx />

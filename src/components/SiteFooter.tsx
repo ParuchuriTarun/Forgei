@@ -1,12 +1,15 @@
 import DoodleCrewFooter from "@/components/ui/doodle-crew-footer"
 import type { ScreenType } from "@/components/TopPanel"
 import { PRODUCTS } from "@/lib/products"
+import { useCompact } from "@/lib/use-compact"
 
 /** The FORGEI content of the footer. It floats on its own card, clear of the page's sides and bottom. */
 export function SiteFooter({ onNavigate }: { onNavigate: (screen: ScreenType, focus?: string) => void }) {
+  const compact = useCompact()
   return (
     <div className="site-footer">
       <DoodleCrewFooter
+        doodleCount={compact ? 6 : 12}
         blurb="Open tools, forged for everyone."
         tagline="Your software should belong to you."
         columns={[

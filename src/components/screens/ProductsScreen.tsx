@@ -150,7 +150,7 @@ export function ProductsScreen({ focus }: { focus?: string }) {
 
       <div className="cr-stack" ref={stackRef}>
         {PRODUCTS.map((p, i) => (
-          <article key={p.id} id={`creation-${p.id}`} className={`cr-card${i % 2 ? " is-flipped" : ""}`} style={{ top: stickTop(i) }}>
+          <article key={p.id} id={`creation-${p.id}`} data-reveal="comet" className={`cr-card${i % 2 ? " is-flipped" : ""}`} style={{ top: stickTop(i), ["--i" as string]: i % 2 }}>
             <div className={`cr-art${i % 2 ? "" : " is-orange"}`}>
               <ProductArt id={p.id as never} />
             </div>

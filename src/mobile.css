@@ -1,0 +1,435 @@
+/* ──────────────────────────────────────────────────────────────────────────────────────────────
+   FORGEI · phones, every proportion. Imported last in main.tsx.
+
+   What it does
+     1. The top panel is fixed to the top of the screen on every page, always.
+     2. The page can never be wider than the screen (nothing swipes sideways into blank space).
+     3. On phones: shorter copy, compact boxes, small headings and tight spacing.
+     4. On phones: card entrances that need no sideways movement (a comet of light traced round each card).
+
+   "Phone" means a narrow screen (600px or less) or a phone held sideways (560px tall or less).
+   The same condition is in lib/use-compact.ts. Everything below sits inside a width, height or touch query,
+   except the fixed top panel and the sideways-overflow guard, which behave the same on any screen.
+   ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+html { color-scheme: dark; }
+body { overscroll-behavior-x: none; }
+button, a, input, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* text that only phones show (the wide-screen text sits in .lg-only) */
+.sm-only { display: none; }
+
+/* ── 2. Never wider than the screen ──
+   Anything that starts off to one side (a slide-in) widens the page's layout until it arrives, and a phone then
+   shows the page zoomed out with blank space on the right. clip stops that without making a scroll container. */
+.app-root { overflow-x: clip; touch-action: pan-y pinch-zoom; }
+@supports not (overflow: clip) { .app-root { overflow-x: hidden; } }
+
+/* ── 1. The top panel stays at the top ── */
+.top-wrap {
+  position: fixed; top: calc(.75rem + var(--safe-t)); left: 0; right: 0; z-index: 40;
+  padding-left: max(1rem, var(--safe-l)); padding-right: max(1rem, var(--safe-r));
+}
+@media (min-width: 768px) { .top-wrap { padding-left: max(2rem, var(--safe-l)); padding-right: max(2rem, var(--safe-r)); } }
+.top-brand { flex: none; }
+.top-brand img { max-width: none; }
+.page-home { padding-top: 0; }
+.page:not(.page-home) { padding-top: 4.25rem; }
+
+/* ── Notches ── */
+.home-section, .cr-page, .dn-page, .st-page { padding-left: max(20px, var(--safe-l)); padding-right: max(20px, var(--safe-r)); }
+.site-footer { padding-left: max(clamp(12px, 2.6vw, 36px), var(--safe-l)); padding-right: max(clamp(12px, 2.6vw, 36px), var(--safe-r)); padding-bottom: calc(clamp(12px, 2.6vw, 36px) + var(--safe-b)); }
+.fg-popup, .fg-scrim { overscroll-behavior: contain; }
+
+/* ══ TOUCH SCREENS ════════════════════════════════════════════════════════════════════════════ */
+@media (pointer: coarse) {
+  :root:root .lc-seg button { min-height: 44px; }
+  :root:root .top-donate { min-height: 44px; }
+}
+@media (hover: none) {
+  /* a tap must not leave a hover effect stuck on */
+  .home-values li:hover::before { transform: scaleX(0); }
+  .home-values li:hover h3 { transform: none; }
+  .home-values li:active::before { transform: scaleX(1); transition-duration: .2s; }
+  .home-product:hover { transform: none; }
+  .home-product:hover .home-product-name svg { transform: none; }
+  :root:root :is(.lc-emitter, .neu-cta):hover { filter: none; }
+  :root:root :is(.lc-emitter, .neu-cta):active { filter: brightness(.94); }
+  .fg-popup-close:hover { transform: none; }
+}
+
+/* ── Footer links big enough for a finger (these must beat the footer's own stylesheet) ── */
+@media (max-width: 900px), (pointer: coarse) {
+  .site-footer .dcf .dcf-cols li { margin: 0; }
+  .site-footer .dcf button.dcf-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .site-footer .dcf .dcf-squiggle { bottom: 6px; }
+  .site-footer .dcf .dcf-btn { min-height: 48px; }
+  .site-footer .dcf .dcf-totop { min-height: 44px; min-width: 44px; justify-content: center; }
+  .site-footer .dcf .dcf-coltitle { margin-bottom: 4px !important; }
+}
+
+/* ══ ONE COLUMN (900px and below) ═════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .home-bento { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .home-why, .st-hero, .st-chapter { grid-template-columns: minmax(0, 1fr); }
+  .st-forge { max-width: 400px; margin: 0 auto; }
+  .st-hero { min-height: 0; text-align: center; }
+  .st-mark { margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 920px) { .dn-page { grid-template-columns: minmax(0, 1fr); } }
+
+/* ══ AMOUNT SLIDER: a 44px-tall target around the same 20px track ═════════════════════════════ */
+@media (max-width: 900px), (pointer: coarse) {
+  .dn-slider { height: 44px; background: none; box-shadow: none; }
+  .dn-slider::-webkit-slider-runnable-track { height: 20px; border-radius: 99px; background: linear-gradient(90deg, var(--orange) var(--fill), #0e0e0e var(--fill)); box-shadow: inset 3px 3px 7px rgb(0 0 0 / .55), var(--neu-edge); }
+  .dn-slider::-webkit-slider-thumb { margin-top: -8px; }
+  .dn-slider::-moz-range-track { height: 20px; border-radius: 99px; background: #0e0e0e; }
+  .dn-slider::-moz-range-progress { height: 20px; border-radius: 99px; background: var(--orange); }
+}
+
+/* ══ PHONES, ANY SHAPE: short copy and card entrances ═════════════════════════════════════════ */
+@property --comet { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@media (max-width: 600px), (orientation: landscape) and (max-height: 560px) {
+  .sm-only { display: contents; }
+  .lg-only { display: none !important; }
+  .home-values p, .cr-desc { display: none; }
+
+  /* Entrances. They only apply once reveal.ts is running (html.js-reveal), and every one of them moves
+     up or fades or wipes: never sideways, so the page can never be pushed wider than the screen. */
+  [data-reveal] {
+    transition:
+      opacity .6s ease calc(var(--i, 0) * 80ms),
+      transform .75s var(--ease-out) calc(var(--i, 0) * 80ms),
+      clip-path .85s cubic-bezier(.7, 0, .2, 1) calc(var(--i, 0) * 80ms),
+      background-color .35s ease;
+  }
+  .js-reveal [data-reveal]:not([data-in]) { opacity: 0; }
+  .js-reveal [data-reveal="rise"]:not([data-in]) { transform: translateY(22px); }
+  .js-reveal [data-reveal="comet"]:not([data-in]) { transform: translateY(20px) scale(.94); }
+  .js-reveal [data-reveal="pop"]:not([data-in]) { transform: scale(.72); }
+  /* The wipe is clipped only after the card has been seen: a card clipped to nothing has no visible area, so
+     the scroll watcher would count it as never on screen and it would stay blank for good. Until then it is
+     just transparent (opacity, unlike clip-path, does not change what the watcher measures). */
+  [data-reveal="wipe"][data-in] { animation: wipe-in .85s cubic-bezier(.7, 0, .2, 1) calc(var(--i, 0) * 80ms) both; }
+
+  /* the comet: a short arc of orange light runs twice round the card, then is gone */
+  [data-reveal="comet"] { position: relative; }
+  [data-reveal="comet"]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none; opacity: 0;
+    background: conic-gradient(from var(--comet), rgb(255 95 0 / 0) 0deg, #ff5f00 62deg, #ffb000 78deg, transparent 78.5deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  [data-reveal="comet"][data-in]::after { animation: comet-run 2.1s cubic-bezier(.35, .55, .25, 1) calc(.2s + var(--i, 0) * .08s) both; }
+  [data-reveal="comet"][data-in] .pa { animation: art-pop .75s cubic-bezier(.3, 1.7, .5, 1) calc(.3s + var(--i, 0) * .08s) backwards; }
+  /* the drawing inside the card pops in, and the donate amounts pop in one after another */
+  .dn-panel[data-in] .dn-presets button { animation: art-pop .55s cubic-bezier(.3, 1.7, .5, 1) backwards; }
+  .dn-panel[data-in] .dn-presets button:nth-child(1) { animation-delay: .25s; }
+  .dn-panel[data-in] .dn-presets button:nth-child(2) { animation-delay: .33s; }
+  .dn-panel[data-in] .dn-presets button:nth-child(3) { animation-delay: .41s; }
+  .dn-panel[data-in] .dn-presets button:nth-child(4) { animation-delay: .49s; }
+}
+@keyframes comet-run {
+  0% { --comet: -110deg; opacity: 1; }
+  80% { --comet: 610deg; opacity: 1; }
+  100% { --comet: 700deg; opacity: 0; }
+}
+@keyframes art-pop { from { transform: scale(.45) rotate(-10deg); opacity: 0; } }
+@keyframes wipe-in {
+  from { clip-path: inset(-90px 100% -90px -90px); }
+  to { clip-path: inset(-90px -90px -90px -90px); }
+}
+
+/* ══ PHONE, UPRIGHT (600px and narrower) ══════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  :root { --gutter: 16px; }
+  .home-section, .cr-page, .dn-page, .st-page { padding-left: max(var(--gutter), var(--safe-l)); padding-right: max(var(--gutter), var(--safe-r)); }
+
+  /* top bar: shorter, and its parts tightened */
+  .top-wrap { top: calc(.5rem + var(--safe-t)); padding-left: max(10px, var(--safe-l)); padding-right: max(10px, var(--safe-r)); }
+  :root:root .fg-topbar { height: 3.5rem; padding-left: 12px; padding-right: 6px; gap: 6px; }
+  .top-brand { min-height: 44px; }
+  .top-brand img { height: 40px; }
+  .top-actions { gap: 0; }
+  :root:root .top-donate { min-height: 44px; padding: .5em .95em; font-size: 1rem; gap: .4em; }
+  .page:not(.page-home) { padding-top: 3.9rem; }
+  .fg-menu { margin-top: 8px; }
+
+  /* ── home ── */
+  :root:root .home-hero { min-height: 0; padding-top: 9rem; padding-bottom: 2.25rem; }
+  .home-hero .home-mark { width: min(80vw, 21rem); }
+  .home-hero .fg-open-freedom { margin-top: 0; font-size: clamp(1.2rem, 5.6vw, 1.55rem); }
+  .home-hero .home-cta-wrap { margin-top: 16px; }
+  :root:root .home-hero .neu-cta { min-height: 52px; font-size: 1.08rem; padding-top: .25rem; padding-bottom: .25rem; }
+  .fg-hero-fade { height: 3rem; }
+
+  .home-section { padding-top: 34px; padding-bottom: 0; }
+  .home-title { margin: 0 0 12px; font-size: clamp(1.6rem, 8vw, 2.2rem); letter-spacing: -.035em; }
+  .home-words { font-size: clamp(1.15rem, 5.2vw, 1.45rem); line-height: 1.38; }
+
+  .home-why { display: block; }
+  .home-why-title { position: static; }
+  .home-why-list { gap: 10px; }
+  .home-why-card { padding: 14px 16px; border-radius: 20px; box-shadow: var(--neu-out), var(--neu-edge); }
+  .home-why-card h3 { margin: 0 0 3px; font-size: 1.1rem; }
+  .home-why-card p { font-size: .98rem; line-height: 1.4; }
+
+  .home-bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .home-bento-cell { border-radius: 24px; }
+  .home-product { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px; border-radius: 24px; box-shadow: var(--neu-out), var(--neu-edge); }
+  .home-product .pa { grid-row: 1 / span 2; width: 76px; height: 76px; padding: 6px; border-radius: 18px; }
+  .home-product-name { margin: 0; align-self: end; font-size: 1.2rem; }
+  .home-product-text { margin: 2px 0 0; align-self: start; font-size: .94rem; line-height: 1.35; }
+
+  .home-timeline { gap: 12px; }
+  .home-timeline-line { left: 14px; width: 8px; }
+  .home-step { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .home-step-num { width: 36px; height: 36px; font-size: 1rem; }
+  .home-step-card { padding: 12px 14px; border-radius: 18px; transform: none; box-shadow: var(--neu-out-sm), var(--neu-edge); }
+  .home-step-card h3 { margin: 0 0 2px; font-size: 1.08rem; }
+  .home-step-card p { font-size: .94rem; line-height: 1.35; }
+
+  .home-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .home-values li { grid-template-columns: minmax(0, 1fr); padding: 14px; border-radius: 18px; box-shadow: var(--neu-out-sm), var(--neu-edge); }
+  .home-values h3 { font-size: 1.08rem; line-height: 1.15; letter-spacing: -.02em; }
+
+  .home-faq-wrap { max-width: none; }
+  .home-faq { gap: 10px; }
+  .home-faq-item { border-radius: 20px; box-shadow: var(--neu-out-sm), var(--neu-edge); }
+  .home-faq-item button { min-height: 56px; padding: 8px 10px 8px 16px; gap: 10px; font-size: 1.04rem; }
+  .home-faq-item i { width: 40px; height: 40px; }
+  .home-faq-body p { padding: 0 16px 14px; font-size: .98rem; line-height: 1.45; }
+
+  .home-closing { padding: 28px 16px 26px; border-radius: 28px; }
+  .home-closing h2 { font-size: clamp(2.1rem, 11vw, 3rem); }
+  .home-closing p { max-width: none; margin: 10px auto 0; font-size: 1.1rem; }
+  .home-closing-actions { flex-direction: row; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  :root:root .home-closing .neu-cta { min-height: 52px; font-size: 1.05rem; }
+  :root:root .home-closing .neu-btn { min-height: 52px; padding: .4rem 1.1rem; font-size: 1rem; }
+
+  /* ── creations: a small drawing beside the name, three buttons underneath ── */
+  .cr-page { padding-top: 8px; }
+  .cr-title { margin-bottom: 12px; font-size: clamp(2.2rem, 12.5vw, 3.2rem); letter-spacing: -.05em; }
+  .cr-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-areas: "art name" "art tag" "act act"; gap: 2px 14px; align-items: center; min-height: 0; margin-bottom: 12px; padding: 12px; border-radius: 24px; box-shadow: var(--neu-out), var(--neu-edge); }
+  .cr-card.is-flipped .cr-art { order: 0; }
+  .cr-art { grid-area: art; align-self: center; width: 84px; height: 84px; min-height: 0; padding: 6px; border-radius: 18px; }
+  .cr-art .pa { height: 100%; max-height: none; aspect-ratio: auto; }
+  .cr-body { display: contents; }
+  .cr-body h2 { grid-area: name; align-self: end; font-size: 1.45rem; line-height: 1.05; }
+  .cr-tagline { grid-area: tag; align-self: start; margin: 0; font-size: .92rem; line-height: 1.3; }
+  .cr-actions { grid-area: act; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .cr-actions .cr-primary { grid-column: auto; }
+  :root:root .cr-actions :is(.neu-cta, .neu-btn) { min-height: 46px; padding-top: .25rem; padding-bottom: .25rem; font-size: .95rem; }
+  :root:root .cr-actions .neu-btn { gap: .4rem; padding-left: .4rem; padding-right: .4rem; }
+  :root:root .cr-primary { justify-content: space-between; gap: .4rem; padding: .25rem .3rem .25rem .8rem; }
+  .cr-primary .neu-cta-well { width: 2.1rem; height: 2.1rem; }
+
+  /* ── donate: the pot sits beside the heading, and the form is compact ── */
+  .dn-page { gap: 12px; padding-top: 6px; }
+  .dn-visual { position: static; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+  .dn-visual h1 { font-size: clamp(1.9rem, 9.5vw, 2.5rem); }
+  .dn-pot { flex: none; width: 38%; max-width: 130px; margin: 0; }
+  .dn-panel { gap: 14px; padding: 16px 14px; border-radius: 26px; box-shadow: var(--neu-out), var(--neu-edge); }
+  .dn-roll { font-size: min(clamp(2.8rem, 15vw, 3.6rem), calc(104vw / (var(--digits, 2) + 1.6))); }
+  .dn-amount strong { font-size: 1.1rem; }
+  .dn-presets { gap: 8px; }
+  .dn-presets button { max-width: 64px; font-size: 1.05rem; }
+  .dn-custom input { padding: 12px 0; font-size: 1.05rem; }
+  :root:root .dn-methods { gap: 4px; padding: 5px; border-radius: 20px; }
+  .dn-methods button { gap: 4px; padding: 10px 2px; font-size: .85rem; }
+  .dn-methods button svg { width: 20px; height: 20px; }
+  :root:root .dn-submit { min-height: 54px; font-size: 1.2rem; }
+
+  /* ── story ── */
+  .st-page { padding-top: 6px; }
+  .st-hero { gap: 6px; }
+  .st-inside { font-size: clamp(2.6rem, 14vw, 3.6rem); }
+  .st-mark { max-width: 76%; }
+  .st-forge { max-width: 150px; }
+  .st-chapter { gap: 10px; padding-top: 34px; }
+  .st-chapter h2, .st-section > h2 { font-size: clamp(1.7rem, 8.4vw, 2.3rem); }
+  .st-chapter p { font-size: 1.08rem; line-height: 1.5; }
+  .st-chapter p + p { margin-top: 12px; padding-left: 12px; border-left-width: 5px; }
+  .st-section { padding-top: 34px; }
+  .st-section > h2 { margin-bottom: 14px; }
+  /* the four promises become a short list that opens one row at a time */
+  .st-panels { flex-direction: column; gap: 10px; height: auto; }
+  .st-panel, .st-panel.is-active { flex: none; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; align-items: center; justify-content: start; padding: 12px 14px; border-radius: 20px; box-shadow: var(--neu-out-sm), var(--neu-edge); }
+  .st-panel > svg, .st-panel.is-active > svg { width: 30px; height: 30px; margin: 0; transform: none; }
+  .st-panel-title { font-size: 1.2rem; }
+  .st-panel .st-panel-text { grid-column: 1 / -1; width: auto; max-height: 0; opacity: 0; font-size: 1rem; line-height: 1.4; }
+  .st-panel.is-active .st-panel-text { max-height: 120px; margin-top: 8px; opacity: 1; }
+  .st-orbit { min-height: 400px; margin-top: 20px; }
+  .st-orbit-text { max-width: 300px; }
+  .st-orbit-text h2 { font-size: 1.9rem; }
+  .st-orbit-text p { margin-top: 10px; font-size: 1rem; }
+  .st-orbit-text > div { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+
+  /* ── popups ── */
+  .fg-scrim { padding: 10px; }
+  .fg-scrim-sheet { padding: 10px 0 0; }
+  .fg-popup { max-height: calc(100dvh - 20px); padding: 30px 18px 24px; border-radius: 28px; }
+  .fg-popup-wide { padding: 26px 14px 20px; }
+  .fg-popup-sheet { padding-bottom: calc(30px + var(--safe-b)); border-radius: 32px 32px 0 0; }
+  .fg-popup-close { top: 12px; right: 12px; }
+  .pp-center h2 { font-size: 1.75rem; }
+  .pp-center p { font-size: 1.04rem; }
+  .pp-terminal { padding: 14px 14px 18px; }
+  .pp-terminal code { font-size: clamp(.74rem, 3.5vw, .95rem); }
+  .cr-details h2 { margin: 4px 52px 14px 4px; font-size: 1.9rem; }
+  .cr-tabs button { min-height: 46px; padding: .5rem .3rem; font-size: .95rem; line-height: 1.2; }
+  .cr-tab-stage { min-height: 0; margin-top: 14px; }
+  .cr-list { gap: 8px; }
+  .cr-list li { gap: 10px; padding: 10px 12px; font-size: .98rem; }
+  .cr-compare > div { padding: 10px; border-radius: 22px; }
+
+  /* ── footer: just the wordmark, the line and the buttons, with one short row of links ── */
+  .site-footer { padding-top: 34px; }
+  .site-footer .dcf { border-radius: 28px; }
+  .site-footer .dcf-top { grid-template-columns: 1fr; gap: 0; padding: 12px 14px 0; }
+  .site-footer .dcf-blurb, .site-footer .dcf-coltitle { display: none; }
+  .site-footer .dcf-cols { grid-template-columns: 1fr; gap: 0; }
+  .site-footer .dcf-cols > div:nth-child(2) { display: none; }
+  /* links in two columns: Home and Our story on the left, Creations and Donate on the right */
+  .site-footer .dcf-cols ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+  .site-footer .dcf-cols li:nth-child(even) { justify-self: end; }
+  .site-footer .dcf button.dcf-link { padding: 0 10px; }
+  /* Back to top stays on the right, even when it drops below the copyright line */
+  .site-footer .dcf .dcf-totop { margin-left: auto; }
+  /* copyright and Back to top always share one row */
+  .site-footer .dcf-bar { flex-wrap: nowrap; gap: 10px; }
+  .site-footer .dcf-bar p { margin: 0; min-width: 0; white-space: nowrap; }
+  .site-footer .dcf .dcf-totop { flex: none; white-space: nowrap; }
+  .site-footer .dcf-world { padding: 4px 4px 0; }
+  .site-footer .dcf-cta { gap: 12px; padding: 12px 0 16px; }
+  .site-footer .dcf-tagline { padding: 0 12px; font-size: clamp(1.25rem, 6vw, 1.6rem); }
+  .site-footer .dcf-bar { margin: 0 16px; padding: 10px 0 12px; }
+  .site-footer .dcf-bubble { width: max-content; max-width: 136px; line-height: 1.25; text-align: center; white-space: normal; }
+  .site-footer .dcf-bubble.is-right { transform: translate(-14%, -100%) rotate(-2deg); }
+  .site-footer .dcf-bubble.is-right::after { left: 14%; }
+}
+
+/* ══ NARROW PHONES ════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 389px) {
+  .site-footer .dcf-bar { margin: 0 12px; gap: 8px; }
+  .site-footer .dcf-bar p { font-size: .84rem; }
+  :root:root .site-footer .dcf .dcf-totop { gap: 5px; padding: 0 12px; font-size: .9rem; }
+  .site-footer .dcf .dcf-totop svg { width: 15px; height: 15px; }
+  .cr-actions { grid-template-columns: 1.5fr 1fr 1fr; }
+  .cr-actions .neu-btn svg { display: none; }
+}
+@media (max-width: 319px) {
+  .site-footer .dcf-bar p { font-size: .76rem; }
+  :root:root .site-footer .dcf .dcf-totop { padding: 0 10px; font-size: .84rem; }
+}
+@media (max-width: 359px) {
+  :root { --gutter: 12px; }
+  :root:root .top-donate { width: 44px; height: 44px; padding: 0; }
+  .top-donate > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .home-step { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
+  .home-step-num { width: 32px; height: 32px; font-size: .95rem; }
+  .home-timeline-line { left: 12px; }
+  :root:root .neu-cta { gap: .6rem; padding-left: 1.2rem; font-size: 1.08rem; }
+  .cr-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-actions .cr-primary { grid-column: 1 / -1; }
+  .cr-actions .neu-btn svg { display: revert; }
+  /* amounts and payment options stay on one row, just smaller */
+  .dn-presets { gap: 6px; }
+  .dn-presets button { font-size: .98rem; }
+  .dn-methods button { padding: 9px 1px; font-size: .78rem; }
+  .dn-methods button svg { width: 18px; height: 18px; }
+  .dn-visual h1 { font-size: 1.75rem; }
+}
+
+/* ══ A PHONE HELD SIDEWAYS ════════════════════════════════════════════════════════════════════ */
+@media (orientation: landscape) and (max-height: 560px) {
+  .top-wrap { top: calc(.4rem + var(--safe-t)); }
+  :root:root .fg-topbar { height: 3.25rem; padding-left: 14px; padding-right: 8px; }
+  .page:not(.page-home) { padding-top: 3.7rem; }
+
+  /* the first screen: wordmark, line and button, with the star moved to the side */
+  :root:root .home-hero { min-height: calc(100svh - .4rem); padding-top: 76px; padding-bottom: 12px; align-items: center; }
+  .home-hero .home-mark { width: min(60vw, calc(34svh * 2.34)); }
+  .home-hero .fg-open-freedom { margin-top: 4px; font-size: clamp(1.1rem, 6.4svh, 1.9rem); }
+  .home-hero .home-cta-wrap { margin-top: 12px; }
+  :root:root .home-hero .neu-cta { min-height: 48px; font-size: 1.05rem; padding-top: .25rem; padding-bottom: .25rem; }
+  .home-hero .neu-cta-well { width: 2.4rem; height: 2.4rem; }
+  .fg-hero-fade { height: 3rem; }
+
+  .home-section { padding-top: 48px; }
+  .home-title { margin-bottom: 18px; font-size: clamp(1.9rem, 5.6vw, 2.8rem); }
+  .home-why-title, .st-chapter h2, .dn-visual { position: static; }
+  .home-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .home-bento > * { grid-column: auto !important; }
+  .home-product .pa { height: 150px; }
+  .home-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .home-values li { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .home-values h3 { font-size: 1.3rem; }
+
+  /* creation cards sit side by side and fit under the bar */
+  .cr-title { margin-bottom: 20px; font-size: clamp(2.6rem, 17svh, 4.5rem); }
+  .cr-card { position: relative; top: auto !important; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); min-height: 0; margin-bottom: 20px; padding: 12px; gap: 12px; border-radius: 30px; transform: none; filter: none; }
+  .cr-card.is-flipped .cr-art { order: 2; }
+  .cr-art { min-height: 0; padding: 10px; border-radius: 22px; }
+  .cr-art .pa { height: auto; max-height: 58svh; aspect-ratio: 4 / 3; }
+  .cr-body { padding: 8px; }
+  .cr-body h2 { font-size: 1.9rem; }
+  .cr-tagline { margin-top: 6px; font-size: 1rem; }
+  .cr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  :root:root .cr-actions :is(.neu-cta, .neu-btn) { min-height: 46px; font-size: .98rem; }
+  :root:root .cr-actions .neu-btn { padding-left: .9rem; padding-right: .9rem; }
+
+  .dn-page { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 20px; padding-top: 18px; }
+  .dn-visual h1 { font-size: clamp(1.8rem, 10svh, 2.8rem); }
+  .dn-pot { width: min(78%, 40svh); margin-top: 8px; }
+  .dn-panel { gap: 16px; padding: 18px; }
+  .dn-roll { font-size: min(clamp(2.8rem, 18svh, 4.6rem), calc(52vw / (var(--digits, 2) + 1.4))); }
+  .dn-presets button { max-width: none; height: 50px; aspect-ratio: auto; border-radius: 999px; }
+  :root:root .dn-submit { min-height: 54px; }
+
+  .st-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: calc(100svh - 100px); gap: 20px; text-align: left; }
+  .st-inside { font-size: clamp(2.8rem, 19svh, 5rem); }
+  .st-mark { max-width: min(100%, 90svh); margin-left: 0; }
+  .st-forge { max-height: 68svh; }
+  .st-panel > svg, .st-panel.is-active > svg { width: 34px; height: 34px; }
+  .st-orbit { min-height: 480px; }
+
+  /* popups use nearly the whole height, with compact contents */
+  .fg-scrim { padding: 8px max(8px, var(--safe-r)) 8px max(8px, var(--safe-l)); }
+  .fg-scrim-sheet { padding-bottom: 0; }
+  .fg-popup { max-height: calc(100dvh - 16px); padding: 18px 22px; border-radius: 24px; }
+  .fg-popup-sheet { padding-top: 26px; padding-bottom: calc(14px + var(--safe-b)); border-radius: 24px 24px 0 0; }
+  .fg-popup-close { top: 10px; right: 10px; }
+  .pp-download, .pp-stamp { flex: none; width: 58px; height: 58px; }
+  .pp-center h2 { margin-top: 8px; font-size: 1.4rem; }
+  .pp-center p { max-width: 46ch; margin-top: 4px; font-size: .98rem; }
+  .pp-terminal { margin-top: 30px; padding: 8px 14px 10px; }
+  .pp-terminal-bar { margin-bottom: 4px; }
+  .pp-terminal code { font-size: .8rem; line-height: 1.55; }
+  :root:root .pp-ok { min-height: 44px; margin-top: 12px; padding: .4rem 2.4rem; font-size: 1.02rem; }
+  .cr-details h2 { margin: 2px 56px 10px 2px; font-size: 1.5rem; }
+  .cr-tabs button { min-height: 44px; padding: .35rem; font-size: .95rem; }
+  .cr-tab-stage { min-height: 0; margin-top: 12px; }
+  .cr-list { gap: 8px; }
+  .cr-list li { padding: 8px 12px; font-size: .94rem; }
+
+  /* footer: the wordmark must not be taller than the screen */
+  .site-footer { padding-top: 56px; }
+  .site-footer .dcf-stage { max-width: min(1120px, 150svh); }
+  .site-footer .dcf-cta { gap: 12px; padding: 14px 0 20px; }
+}
+
+/* ══ REDUCED MOTION ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal]:not([data-in]) { opacity: 1; transform: none; clip-path: none; }
+  [data-reveal], [data-reveal]::after, [data-reveal] .pa, .dn-presets button { animation: none !important; }
+}

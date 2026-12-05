@@ -131,8 +131,8 @@ const UNIT = 1.5
 
 const DEFAULT_CREW: CrewMember[] = [
   { kind: "yeti", x: 318, seat: "front", name: "Bruno", says: "I guard the source code." },
-  { kind: "bird", x: 426, y: 207, seat: "top", name: "Pip", says: "Zero telemetry. I checked." },
-  { kind: "ghost", x: 634, y: 220, seat: "behind", name: "Boo", says: "Boo! No hidden code here." },
+  { kind: "bird", x: 415, y: 203, seat: "top", name: "Pip", says: "Zero telemetry. I checked." },
+  { kind: "ghost", x: 690, y: 220, seat: "behind", name: "Boo", says: "Boo! No hidden code here." },
   { kind: "mushroom", x: 652, seat: "front", scale: 0.95, name: "Morel", says: "Small, fast, native." },
   { kind: "kid", x: 1155, y: 206, seat: "top", name: "Juno", says: "Best seat in the forge." },
   { kind: "cat", x: 1490, seat: "front", flip: true, name: "Patch", says: "Own your tools." },
@@ -505,6 +505,8 @@ export default function DoodleCrewFooter({
     let last = performance.now()
     let boilAt = 0
     let boil = 0
+    // the filter redraws every character eight times a second: too heavy for most phones
+    const touchScreen = window.matchMedia("(pointer: coarse)").matches
     const rand = () => {
       s.seed = (s.seed * 16807) % 2147483647
       return s.seed / 2147483647
@@ -566,7 +568,7 @@ export default function DoodleCrewFooter({
       }
 
       // line boil: three hand-drawn takes swapped at 8 fps
-      if (!reduced && now - boilAt > 125) {
+      if (!reduced && !touchScreen && now - boilAt > 125) {
         boilAt = now
         boil = (boil + 1) % 3
         for (const el of boilRefs.current) el?.setAttribute("filter", `url(#${uid}-boil${boil})`)
@@ -750,7 +752,7 @@ export default function DoodleCrewFooter({
               talking === p.i ? (
                 <div
                   key={p.m.name}
-                  className={"dcf-bubble" + (p.x > view.x + view.w * 0.72 ? " is-left" : "")}
+                  className={"dcf-bubble" + (p.x > view.x + view.w * 0.72 ? " is-left" : p.x < view.x + view.w * 0.28 ? " is-right" : "")}
                   style={{ left: pct(p.x, view.x, view.w), top: pct(p.y + p.art.box.t * p.scale - 6, view.y, view.h) }}
                 >
                   {p.m.says}

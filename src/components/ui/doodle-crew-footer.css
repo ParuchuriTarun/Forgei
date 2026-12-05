@@ -24,6 +24,9 @@ button.dcf-link:hover { color: #fff; }
 .dcf-squiggle { position: absolute; left: -2px; bottom: -4px; width: calc(100% + 4px); height: 7px; pointer-events: none; }
 .dcf-squiggle path { fill: none; stroke: var(--dcf-accent); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s cubic-bezier(.4, 0, .2, 1); }
 .dcf-link:hover .dcf-squiggle path, .dcf-link:focus-visible .dcf-squiggle path { stroke-dashoffset: 0; }
+/* hidden while idle: the round line ends would otherwise leave a small dot under every link */
+.dcf-squiggle { opacity: 0; transition: opacity .15s ease .2s; }
+.dcf-link:hover .dcf-squiggle, .dcf-link:focus-visible .dcf-squiggle { opacity: 1; transition-delay: 0s; }
 
 .dcf-world { position: relative; display: flex; flex-direction: column; padding: clamp(20px, 3vw, 40px) clamp(12px, 3vw, 48px) 0; }
 .dcf-stage { position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 0 auto; }
