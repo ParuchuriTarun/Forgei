@@ -290,18 +290,21 @@
   .fg-path { animation: none; stroke-dasharray: 1 1; opacity: .5; }
 }
 
-/* Hide scrollbars across all browsers while retaining smooth scroll */
-* {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;     /* Firefox */
+/* No scrollbars anywhere (page, popups, menus), in any browser. Scrolling itself still works. The page's own
+   scrollbar takes its style from html, so html and body are named explicitly as well as every element. */
+html, body, * {
+  -ms-overflow-style: none;  /* old Edge */
+  scrollbar-width: none;     /* Firefox, Chrome 121+ */
+  scrollbar-color: transparent transparent;
 }
 
-::-webkit-scrollbar {
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
   display: none !important;
-  width: 0px !important;
-  height: 0px !important;
+  width: 0 !important;
+  height: 0 !important;
   background: transparent !important;
 }
+*::-webkit-scrollbar-thumb, *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { display: none !important; background: transparent !important; }
 
 /* A recessed well (not a plate): for content nested inside a plate. Plates never nest. */
 .fg-well {
