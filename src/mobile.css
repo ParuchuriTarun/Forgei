@@ -40,7 +40,9 @@ button, a, input, label { touch-action: manipulation; -webkit-tap-highlight-colo
 .top-brand { flex: none; }
 .top-brand img { max-width: none; }
 .page-home { padding-top: 0; }
-.page:not(.page-home) { padding-top: 4.25rem; }
+/* every offset below adds --safe-t: some phone browsers report a status-bar inset, which moves the fixed bar down, so
+   the page has to start that much lower or its first lines end up underneath */
+.page:not(.page-home) { padding-top: calc(4.25rem + var(--safe-t)); }
 /* Behind the bar on every page but home (where the universe is meant to show behind it): the page colour from the
    top of the screen down past the bar, fading out below it, so content scrolling up slips away cleanly instead of
    peeking around the bar's rounded ends half hidden. */
@@ -171,12 +173,12 @@ button, a, input, label { touch-action: manipulation; -webkit-tap-highlight-colo
   .top-brand img { height: 40px; }
   .top-actions { gap: 0; }
   :root:root .top-donate { min-height: 44px; padding: .5em .95em; font-size: 1rem; gap: .4em; }
-  .page:not(.page-home) { padding-top: 5rem; }
+  .page:not(.page-home) { padding-top: calc(5rem + var(--safe-t)); }
   .top-wrap::before { top: calc(-.5rem - var(--safe-t)); }
   .fg-menu { margin-top: 8px; }
 
   /* ── home ── */
-  :root:root .home-hero { min-height: 0; padding-top: 9rem; padding-bottom: 2.25rem; }
+  :root:root .home-hero { min-height: 0; padding-top: calc(9rem + var(--safe-t)); padding-bottom: 2.25rem; }
   .home-hero .home-mark { width: min(80vw, 21rem); }
   .home-hero .fg-open-freedom { margin-top: 0; font-size: clamp(1.2rem, 5.6vw, 1.55rem); }
   .home-hero .home-cta-wrap { margin-top: 16px; }
@@ -365,11 +367,11 @@ button, a, input, label { touch-action: manipulation; -webkit-tap-highlight-colo
 @media (orientation: landscape) and (max-height: 560px) {
   .top-wrap { top: calc(.4rem + var(--safe-t)); }
   :root:root .fg-topbar { height: 3.25rem; padding-left: 14px; padding-right: 8px; }
-  .page:not(.page-home) { padding-top: 4.6rem; }
+  .page:not(.page-home) { padding-top: calc(4.6rem + var(--safe-t)); }
   .top-wrap::before { top: calc(-.4rem - var(--safe-t)); bottom: -14px; }
 
   /* the first screen: wordmark, line and button, with the star moved to the side */
-  :root:root .home-hero { min-height: calc(100svh - .4rem); padding-top: 76px; padding-bottom: 12px; align-items: center; }
+  :root:root .home-hero { min-height: calc(100svh - .4rem); padding-top: calc(76px + var(--safe-t)); padding-bottom: 12px; align-items: center; }
   .home-hero .home-mark { width: min(60vw, calc(34svh * 2.34)); }
   .home-hero .fg-open-freedom { margin-top: 4px; font-size: clamp(1.1rem, 6.4svh, 1.9rem); }
   .home-hero .home-cta-wrap { margin-top: 12px; }
